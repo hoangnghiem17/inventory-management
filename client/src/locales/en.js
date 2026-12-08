@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,7 +113,14 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submittedOrders: 'Submitted Orders',
+    submittedOrdersNote: 'Restocking orders placed from this app (not affected by the filters above)',
+    noSubmittedOrders: 'No restocking orders have been submitted yet.',
+    submittedOrdersError: 'Could not load submitted orders: {message}',
+    leadTimeDays: '{count} days',
     table: {
+      leadTime: 'Lead Time',
+      submittedDate: 'Submitted',
       orderNumber: 'Order Number',
       orderId: 'Order ID',
       orderDate: 'Order Date',
@@ -204,9 +212,44 @@ export default {
     shipped: 'Shipped',
     processing: 'Processing',
     backordered: 'Backordered',
+    submitted: 'Submitted',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
     adequate: 'Adequate'
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan a restocking order within your budget based on forecasted demand',
+    budget: 'Budget',
+    budgetHint: 'Drag to set the maximum amount to spend on this order',
+    recommendedItems: 'Recommended Items',
+    emptyState: 'The selected budget is too low to recommend any items. Increase the budget to see recommendations.',
+    noGaps: 'No items currently need restocking.',
+    table: {
+      item: 'Item',
+      trend: 'Trend',
+      currentDemand: 'Current Demand',
+      forecastedDemand: 'Forecasted Demand',
+      gap: 'Gap',
+      unitCost: 'Unit Cost',
+      leadTime: 'Lead Time (days)',
+      quantity: 'Quantity',
+      lineTotal: 'Line Total',
+      select: 'Select {name}'
+    },
+    summary: 'Order Summary',
+    selectedItems: 'Selected Items',
+    orderTotal: 'Order Total',
+    remainingBudget: 'Remaining Budget',
+    orderLeadTime: 'Order Lead Time',
+    days: '{count} days',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    success: 'Order {orderNumber} submitted. Expected lead time: {days} days.',
+    viewOrders: 'View submitted orders',
+    failed: 'Failed to place order'
   },
 
   // Trends

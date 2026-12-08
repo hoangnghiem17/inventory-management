@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -112,7 +113,14 @@ export default {
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    submittedOrders: '送信済み注文',
+    submittedOrdersNote: 'このアプリから発注した補充注文です（上部のフィルターは適用されません）',
+    noSubmittedOrders: '送信済みの補充注文はまだありません。',
+    submittedOrdersError: '送信済み注文を読み込めませんでした: {message}',
+    leadTimeDays: '{count}日',
     table: {
+      leadTime: 'リードタイム',
+      submittedDate: '送信日',
       orderNumber: '注文番号',
       orderId: '注文ID',
       orderDate: '注文日',
@@ -204,9 +212,44 @@ export default {
     shipped: '出荷済み',
     processing: '処理中',
     backordered: 'バックオーダー',
+    submitted: '送信済み',
     inStock: '在庫あり',
     lowStock: '在庫僅少',
     adequate: '適量'
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '需要予測に基づき、予算内で補充発注を計画します',
+    budget: '予算',
+    budgetHint: 'スライダーでこの注文に使う上限金額を設定します',
+    recommendedItems: '推奨品目',
+    emptyState: '選択した予算では推奨できる品目がありません。予算を増やしてください。',
+    noGaps: '現在、補充が必要な品目はありません。',
+    table: {
+      item: '品目',
+      trend: 'トレンド',
+      currentDemand: '現在の需要',
+      forecastedDemand: '予測需要',
+      gap: '不足数',
+      unitCost: '単価',
+      leadTime: 'リードタイム（日）',
+      quantity: '数量',
+      lineTotal: '小計',
+      select: '{name}を選択'
+    },
+    summary: '注文サマリー',
+    selectedItems: '選択品目数',
+    orderTotal: '注文合計',
+    remainingBudget: '残りの予算',
+    orderLeadTime: '注文のリードタイム',
+    days: '{count}日',
+    placeOrder: '発注する',
+    placing: '発注中...',
+    success: '注文 {orderNumber} を送信しました。リードタイム: {days}日',
+    viewOrders: '送信済み注文を見る',
+    failed: '発注に失敗しました'
   },
 
   // Trends
