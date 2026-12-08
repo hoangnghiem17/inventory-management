@@ -30,6 +30,22 @@
           </router-link>
         </nav>
         <LanguageSwitcher />
+        <button
+          type="button"
+          class="theme-toggle"
+          :aria-label="isDark ? t('theme.switchToLight') : t('theme.switchToDark')"
+          :title="isDark ? t('theme.switchToLight') : t('theme.switchToDark')"
+          :aria-pressed="isDark"
+          @click="toggleTheme"
+        >
+          <svg v-if="isDark" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10 2.5V4M10 16V17.5M2.5 10H4M16 10H17.5M4.7 4.7L5.8 5.8M14.2 14.2L15.3 15.3M4.7 15.3L5.8 14.2M14.2 5.8L15.3 4.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <svg v-else width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M16.5 11.5A7 7 0 0 1 8.5 3.5 7 7 0 1 0 16.5 11.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </button>
         <ProfileMenu
           @show-profile-details="showProfileDetails = true"
           @show-tasks="showTasks = true"
@@ -62,6 +78,7 @@ import { ref, onMounted, computed } from 'vue'
 import { api } from './api'
 import { useAuth } from './composables/useAuth'
 import { useI18n } from './composables/useI18n'
+import { useTheme } from './composables/useTheme'
 import FilterBar from './components/FilterBar.vue'
 import ProfileMenu from './components/ProfileMenu.vue'
 import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
@@ -80,6 +97,7 @@ export default {
   setup() {
     const { currentUser } = useAuth()
     const { t } = useI18n()
+    const { isDark, toggleTheme } = useTheme()
     const showProfileDetails = ref(false)
     const showTasks = ref(false)
     const apiTasks = ref([])
@@ -153,6 +171,8 @@ export default {
 
     return {
       t,
+      isDark,
+      toggleTheme,
       showProfileDetails,
       showTasks,
       tasks,
@@ -165,6 +185,94 @@ export default {
 </script>
 
 <style>
+/* Theme tokens. Light values are the app's original hardcoded colors, so light mode is unchanged.
+   Dark values form a slate-based palette; body text pairs are >= 4.5:1 (WCAG AA). */
+:root {
+  color-scheme: light;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --surface-muted: #f1f5f9;
+  --hover: #eff6ff;
+  --text: #0f172a;
+  --text-base: #1e293b;
+  --text-body: #334155;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-soft: #f1f5f9;
+  --track: #e2e8f0;
+  --shadow: rgba(0, 0, 0, 0.05);
+  --accent-text: #2563eb;
+  --success-text: #059669;
+  --danger-text: #dc2626;
+  --warning-text: #ea580c;
+  --success-bg: #d1fae5;
+  --success-fg: #065f46;
+  --success-soft: #ecfdf5;
+  --success-border: #a7f3d0;
+  --warning-bg: #fed7aa;
+  --warning-fg: #92400e;
+  --warning-soft: #fffbeb;
+  --warning-border: #fcd34d;
+  --danger-bg: #fecaca;
+  --danger-fg: #991b1b;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
+  --info-bg: #dbeafe;
+  --info-fg: #1e40af;
+  --info-border: #bfdbfe;
+  --indigo-bg: #e0e7ff;
+  --indigo-fg: #3730a3;
+  --indigo-soft: #f5f3ff;
+  --indigo-border: #c4b5fd;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #172033;
+  --surface-muted: #1e293b;
+  --hover: #1e2a44;
+  --text: #f1f5f9;
+  --text-base: #e2e8f0;
+  --text-body: #cbd5e1;
+  --text-secondary: #b4c0d3;
+  --text-muted: #94a3b8;
+  --text-subtle: #8190a7;
+  --border: #334155;
+  --border-strong: #475569;
+  --border-soft: #1e293b;
+  --track: #334155;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --accent-text: #60a5fa;
+  --success-text: #34d399;
+  --danger-text: #f87171;
+  --warning-text: #fb923c;
+  --success-bg: rgba(16, 185, 129, 0.2);
+  --success-fg: #6ee7b7;
+  --success-soft: rgba(16, 185, 129, 0.1);
+  --success-border: rgba(16, 185, 129, 0.4);
+  --warning-bg: rgba(245, 158, 11, 0.2);
+  --warning-fg: #fcd34d;
+  --warning-soft: rgba(245, 158, 11, 0.1);
+  --warning-border: rgba(245, 158, 11, 0.4);
+  --danger-bg: rgba(239, 68, 68, 0.2);
+  --danger-fg: #fca5a5;
+  --danger-soft: rgba(239, 68, 68, 0.1);
+  --danger-border: rgba(239, 68, 68, 0.4);
+  --info-bg: rgba(59, 130, 246, 0.2);
+  --info-fg: #93c5fd;
+  --info-border: rgba(59, 130, 246, 0.4);
+  --indigo-bg: rgba(99, 102, 241, 0.22);
+  --indigo-fg: #a5b4fc;
+  --indigo-soft: rgba(99, 102, 241, 0.1);
+  --indigo-border: rgba(99, 102, 241, 0.4);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -173,8 +281,9 @@ export default {
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  background: #f8fafc;
-  color: #1e293b;
+  background: var(--bg);
+  color: var(--text-base);
+  transition: background-color 0.15s ease, color 0.15s ease;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -186,9 +295,9 @@ body {
 }
 
 .top-nav {
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 3px 0 var(--shadow);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -209,7 +318,34 @@ body {
 }
 
 .nav-container > .language-switcher {
+  margin-right: 0.75rem;
+}
+
+/* Matches .language-button (LanguageSwitcher.vue): same padding, border, radius, font-size */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.625rem;
   margin-right: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--text-body);
+  transition: all 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-alt);
+  border-color: var(--border-strong);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
 }
 
 .logo {
@@ -221,16 +357,16 @@ body {
 .logo h1 {
   font-size: 1.375rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text);
   letter-spacing: -0.025em;
 }
 
 .subtitle {
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 400;
   padding-left: 0.75rem;
-  border-left: 1px solid #e2e8f0;
+  border-left: 1px solid var(--border);
 }
 
 .nav-tabs {
@@ -240,7 +376,7 @@ body {
 
 .nav-tabs a {
   padding: 0.625rem 1.25rem;
-  color: #64748b;
+  color: var(--text-muted);
   text-decoration: none;
   font-weight: 500;
   font-size: 0.938rem;
@@ -250,13 +386,13 @@ body {
 }
 
 .nav-tabs a:hover {
-  color: #0f172a;
-  background: #f1f5f9;
+  color: var(--text);
+  background: var(--surface-muted);
 }
 
 .nav-tabs a.active {
-  color: #2563eb;
-  background: #eff6ff;
+  color: var(--accent-text);
+  background: var(--hover);
 }
 
 .nav-tabs a.active::after {
@@ -284,13 +420,13 @@ body {
 .page-header h2 {
   font-size: 1.875rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text);
   margin-bottom: 0.375rem;
   letter-spacing: -0.025em;
 }
 
 .page-header p {
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.938rem;
 }
 
@@ -302,20 +438,20 @@ body {
 }
 
 .stat-card {
-  background: white;
+  background: var(--surface);
   padding: 1.25rem;
   border-radius: 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   transition: all 0.2s ease;
 }
 
 .stat-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  border-color: var(--border-strong);
+  box-shadow: 0 4px 12px var(--shadow);
 }
 
 .stat-label {
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.875rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -326,32 +462,33 @@ body {
 .stat-value {
   font-size: 2.25rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text);
   letter-spacing: -0.025em;
 }
 
 .stat-card.warning .stat-value {
-  color: #ea580c;
+  color: var(--warning-text);
 }
 
 .stat-card.success .stat-value {
-  color: #059669;
+  color: var(--success-text);
 }
 
 .stat-card.danger .stat-value {
-  color: #dc2626;
+  color: var(--danger-text);
 }
 
 .stat-card.info .stat-value {
-  color: #2563eb;
+  color: var(--accent-text);
 }
 
 .card {
-  background: white;
+  background: var(--surface);
   border-radius: 10px;
   padding: 1.25rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   margin-bottom: 1.25rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .card-header {
@@ -360,13 +497,13 @@ body {
   align-items: center;
   margin-bottom: 1rem;
   padding-bottom: 0.875rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border);
 }
 
 .card-title {
   font-size: 1.125rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text);
   letter-spacing: -0.025em;
 }
 
@@ -380,16 +517,16 @@ table {
 }
 
 thead {
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--surface-alt);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 th {
   text-align: left;
   padding: 0.5rem 0.75rem;
   font-weight: 600;
-  color: #475569;
+  color: var(--text-secondary);
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -397,8 +534,8 @@ th {
 
 td {
   padding: 0.5rem 0.75rem;
-  border-top: 1px solid #f1f5f9;
-  color: #334155;
+  border-top: 1px solid var(--border-soft);
+  color: var(--text-body);
   font-size: 0.875rem;
 }
 
@@ -407,7 +544,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: #f8fafc;
+  background: var(--surface-alt);
 }
 
 .badge {
@@ -421,66 +558,66 @@ tbody tr:hover {
 }
 
 .badge.success {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--success-bg);
+  color: var(--success-fg);
 }
 
 .badge.warning {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--warning-bg);
+  color: var(--warning-fg);
 }
 
 .badge.danger {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-fg);
 }
 
 .badge.info {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--info-bg);
+  color: var(--info-fg);
 }
 
 .badge.increasing {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--success-bg);
+  color: var(--success-fg);
 }
 
 .badge.decreasing {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-fg);
 }
 
 .badge.stable {
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--indigo-bg);
+  color: var(--indigo-fg);
 }
 
 .badge.high {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-fg);
 }
 
 .badge.medium {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--warning-bg);
+  color: var(--warning-fg);
 }
 
 .badge.low {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--info-bg);
+  color: var(--info-fg);
 }
 
 .loading {
   text-align: center;
   padding: 3rem;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.938rem;
 }
 
 .error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-fg);
   padding: 1rem;
   border-radius: 8px;
   margin: 1rem 0;
