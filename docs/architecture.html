@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture - Factory Inventory Management</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --panel: #f8fafc;
+    --accent: #3b82f6;
+    --green: #16a34a;
+    --yellow: #ca8a04;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: #ffffff;
+    line-height: 1.55;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 80px; }
+  header h1 { font-size: 2rem; margin: 0 0 8px; }
+  header p { margin: 0; color: var(--muted); max-width: 720px; }
+  section { margin-top: 48px; }
+  h2 { font-size: 1.3rem; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1rem; margin: 0 0 8px; }
+  p.lead { color: var(--muted); margin-top: 0; }
+
+  /* Architecture diagram */
+  .diagram { display: grid; grid-template-columns: 1fr 60px 1fr 60px 1fr; align-items: stretch; gap: 0; }
+  .tier {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    padding: 16px;
+  }
+  .tier-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .box {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+  .box:last-child { margin-bottom: 0; }
+  .box strong { display: block; }
+  .box span { color: var(--muted); font-size: 0.82rem; }
+  .arrow {
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 0.8rem; text-align: center;
+  }
+  .arrow::before { content: "\2192"; font-size: 1.6rem; color: var(--accent); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; background: var(--panel); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); }
+
+  /* Data flow steps */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; counter-reset: step; }
+  .step {
+    border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: #ffffff;
+  }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--ink); color: #ffffff; font-size: 0.8rem; font-weight: 600; margin-bottom: 10px;
+  }
+  .step h3 { margin-bottom: 6px; }
+  .step p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+
+  /* Status badges */
+  .badge { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid; }
+  .badge.ok { color: var(--green); border-color: #bbf7d0; background: #f0fdf4; }
+  .badge.warn { color: var(--yellow); border-color: #fde68a; background: #fefce8; }
+  .badge.bad { color: var(--red); border-color: #fecaca; background: #fef2f2; }
+
+  ul.notes { padding-left: 18px; margin: 0; }
+  ul.notes li { margin-bottom: 8px; color: var(--ink); }
+
+  @media (max-width: 780px) {
+    .diagram { grid-template-columns: 1fr; }
+    .arrow { height: 36px; }
+    .arrow::before { content: "\2193"; }
+    .flow { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <header>
+    <h1>Factory Inventory Management: Architecture</h1>
+    <p>A full-stack demo: a Vue 3 single-page frontend talks to a FastAPI backend over JSON. All data is held in memory, loaded from JSON files at server start. There is no database.</p>
+  </header>
+
+  <section>
+    <h2>System architecture</h2>
+    <div class="diagram">
+      <div class="tier">
+        <div class="tier-label">Browser</div>
+        <div class="box"><strong>Vue 3 SPA</strong><span>Vue Router, Composition API</span></div>
+        <div class="box"><strong>Views</strong><span>Dashboard, Inventory, Orders, Demand, Spending, Reports, Backlog</span></div>
+        <div class="box"><strong>Components and composables</strong><span>Filter bar, detail modals, tasks, i18n, auth stub</span></div>
+      </div>
+      <div class="arrow">HTTP/JSON<br>axios</div>
+      <div class="tier">
+        <div class="tier-label">API server (port 8001)</div>
+        <div class="box"><strong>FastAPI app</strong><span><code>server/main.py</code>, CORS open to all origins</span></div>
+        <div class="box"><strong>Filtering and models</strong><span>In-memory filters, Pydantic response models</span></div>
+        <div class="box"><strong>Mock data loader</strong><span><code>server/mock_data.py</code></span></div>
+      </div>
+      <div class="arrow">load at<br>startup</div>
+      <div class="tier">
+        <div class="tier-label">Data (no database)</div>
+        <div class="box"><strong>JSON files</strong><span><code>server/data/*.json</code>, 7 datasets</span></div>
+        <div class="box"><strong>Generator</strong><span><code>server/generate_data.py</code> regenerates the sample data</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tech stack</h2>
+    <table>
+      <thead><tr><th>Layer</th><th>Technology</th><th>Version or notes</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend framework</td><td>Vue 3, Composition API</td><td><code>vue</code> ^3.4.21</td></tr>
+        <tr><td>Routing</td><td>Vue Router, HTML5 history mode</td><td><code>vue-router</code> ^4.3.0</td></tr>
+        <tr><td>HTTP client</td><td>axios</td><td>^1.6.7, base URL hard-coded in <code>client/src/api.js</code></td></tr>
+        <tr><td>Build and dev server</td><td>Vite with <code>@vitejs/plugin-vue</code></td><td>Vite ^8.0.0, dev port 3000</td></tr>
+        <tr><td>Charts</td><td>Custom SVG and CSS Grid</td><td>No charting library</td></tr>
+        <tr><td>Internationalization</td><td>Custom composable</td><td><code>locales/en.js</code>, <code>locales/ja.js</code></td></tr>
+        <tr><td>Backend framework</td><td>FastAPI with Uvicorn</td><td>fastapi &gt;=0.110, uvicorn &gt;=0.24, port 8001</td></tr>
+        <tr><td>Validation</td><td>Pydantic v2 models</td><td>pydantic &gt;=2.5</td></tr>
+        <tr><td>Python</td><td>Managed with uv</td><td>Python &gt;=3.11</td></tr>
+        <tr><td>Testing</td><td>pytest with FastAPI TestClient</td><td><code>tests/backend/</code>, <code>tests/pytest.ini</code></td></tr>
+        <tr><td>Node</td><td>npm</td><td>Node ^20.19.0 or &gt;=22.12.0</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Data flow</h2>
+    <div class="flow">
+      <div class="step">
+        <h3>Load</h3>
+        <p><code>mock_data.py</code> reads the JSON files once when the server starts and keeps them in memory.</p>
+      </div>
+      <div class="step">
+        <h3>Filter</h3>
+        <p>The UI sends query params (warehouse, category, status, month). FastAPI filters the in-memory lists.</p>
+      </div>
+      <div class="step">
+        <h3>Validate</h3>
+        <p>Results pass through Pydantic response models before they are returned as JSON.</p>
+      </div>
+      <div class="step">
+        <h3>Render</h3>
+        <p>Vue stores raw data in refs and derives views in computed properties. Views and modals re-render from those.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>API endpoints</h2>
+    <table>
+      <thead><tr><th>Method and path</th><th>Filters</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td><code>GET /api/inventory</code></td><td>warehouse, category</td><td>Inventory list</td></tr>
+        <tr><td><code>GET /api/inventory/{item_id}</code></td><td>none</td><td>Inventory detail</td></tr>
+        <tr><td><code>GET /api/orders</code></td><td>warehouse, category, status, month</td><td>Orders list</td></tr>
+        <tr><td><code>GET /api/orders/{order_id}</code></td><td>none</td><td>Order detail</td></tr>
+        <tr><td><code>GET /api/demand</code></td><td>none</td><td>Demand forecasts</td></tr>
+        <tr><td><code>GET /api/backlog</code></td><td>none</td><td>Backlog, with purchase-order flag</td></tr>
+        <tr><td><code>GET /api/dashboard/summary</code></td><td>warehouse, category, status, month</td><td>Dashboard KPIs</td></tr>
+        <tr><td><code>GET /api/spending/summary</code>, <code>/monthly</code>, <code>/categories</code>, <code>/transactions</code></td><td>none</td><td>Spending views</td></tr>
+        <tr><td><code>GET /api/reports/quarterly</code>, <code>/monthly-trends</code></td><td>none</td><td>Reports</td></tr>
+        <tr><td><code>GET /</code></td><td>none</td><td>Root health check</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Known gaps</h2>
+    <ul class="notes">
+      <li><span class="badge bad">Missing</span> The client calls <code>GET /api/tasks</code>, <code>POST /api/tasks</code>, <code>PATCH /api/tasks/{id}</code>, <code>DELETE /api/tasks/{id}</code>, and <code>POST /api/purchase-orders</code>, <code>GET /api/purchase-orders/{backlog_item_id}</code>. None of these exist on the server, and both probed GET routes return 404. The task loader in <code>App.vue</code> catches the error and logs it, so the page still loads.</li>
+      <li><span class="badge warn">Demo only</span> There is no login. <code>useAuth.js</code> holds a hard-coded mock user, and logout only shows an alert.</li>
+      <li><span class="badge warn">Open CORS</span> The server allows any origin with credentials. This is fine for a local demo but should be restricted before any real deployment.</li>
+      <li><span class="badge warn">Hard-coded URL</span> <code>api.js</code> points to <code>http://localhost:8001/api</code>. Moving the backend requires changing this file.</li>
+      <li><span class="badge warn">Ephemeral state</span> Data is read-only JSON loaded at startup. Any write would be lost on restart.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Running locally</h2>
+    <table>
+      <thead><tr><th>Service</th><th>Command</th><th>URL</th></tr></thead>
+      <tbody>
+        <tr><td>Backend</td><td><code>cd server &amp;&amp; uv run python main.py</code></td><td><code>http://localhost:8001/docs</code></td></tr>
+        <tr><td>Frontend</td><td><code>cd client &amp;&amp; npm install &amp;&amp; npm run dev</code></td><td><code>http://localhost:3000</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+</body>
+</html>
