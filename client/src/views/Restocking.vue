@@ -337,7 +337,7 @@ export default {
 .budget-value {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text);
   letter-spacing: -0.025em;
 }
 
@@ -357,7 +357,7 @@ export default {
   gap: 1rem;
   margin-top: 0.5rem;
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .slider-hint {
@@ -381,14 +381,14 @@ export default {
 }
 
 .place-order-btn:disabled {
-  background: #cbd5e1;
+  background: var(--border-strong);
   cursor: not-allowed;
 }
 
 .success-banner {
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #065f46;
+  background: var(--success-soft);
+  border: 1px solid var(--success-border);
+  color: var(--success-fg);
   padding: 1rem;
   border-radius: 8px;
   margin: 0 0 1rem;
@@ -397,14 +397,14 @@ export default {
 
 .success-banner a {
   margin-left: 0.75rem;
-  color: #2563eb;
+  color: var(--accent-text);
   font-weight: 600;
 }
 
 .empty-state {
   padding: 2rem;
   text-align: center;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.938rem;
 }
 
@@ -419,27 +419,27 @@ export default {
 }
 
 .restocking-table tr.unchecked td {
-  color: #94a3b8;
+  color: var(--text-subtle);
 }
 
 .sku {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .qty-input {
   width: 80px;
   padding: 0.375rem 0.5rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 6px;
   text-align: right;
   font-size: 0.875rem;
-  color: #0f172a;
+  color: var(--text);
 }
 
 .qty-input:disabled {
-  background: #f8fafc;
-  color: #94a3b8;
+  background: var(--surface-alt);
+  color: var(--text-subtle);
 }
 
 @media (max-width: 768px) {
